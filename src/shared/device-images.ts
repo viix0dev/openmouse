@@ -31,6 +31,8 @@ function resolveDeviceImageFilename(_device: HIDDevice | null | undefined, displ
 }
 
 function computeDeviceImageFilename(displayName: string): string {
+  if (/\bg915\s*x\b.*\btkl\b/i.test(displayName)) return "logitech-g915-x-tkl.png";
+  if (/\bk400\s*plus\b/i.test(displayName)) return "logitech-k400-plus.png";
   // Lightspeed receivers are shared product IDs, so paired G502 X variants
   // must use the friendly name read from the mouse itself.
   if (/g502\s*x\s*plus/i.test(displayName)) return "logitech-g502-x-plus.png";
@@ -66,6 +68,7 @@ function computeDeviceImageFilename(displayName: string): string {
     return "vxe-r1-se.png";
   }
   if (/\br5\s*ultra\b/i.test(displayName)) return "attackshark-r5-ultra.png";
+  if (/\battack\s*shark\s*rs3\s*ultra\b/i.test(displayName)) return "attackshark-rs3-ultra.png";
   if (/\bfloat\s*88\b/i.test(displayName)) return "ipi-float-88.png";
   if (/\batk\s*zero\b/i.test(displayName)) return "atk-zero.png";
   // R2 shares PID 0x402D with the Lingbao M5 Pro, so it can only be told apart
@@ -81,6 +84,7 @@ function computeDeviceImageFilename(displayName: string): string {
   if (/\bm[23]k\b/i.test(displayName)) return "zaunkoenig-m3k.png";
   // Name, not PID: over the ROG Omni receiver the device is 0x1ACE.
   if (/\bharpe\s*ace\s*aim\s*lab\b/i.test(displayName)) return "asus-rog-harpe-ace-aim-lab.png";
+  if (/\bredragon\s*m991\b/i.test(displayName)) return "redragon-m991.png";
   if (/\bmx\s*master\s*3s\b/i.test(displayName)) return "logitech-mx-master-3s.png";
   if (/\bterra\s*pro\b/i.test(displayName)) return "teevolution-terra-pro.png";
   if (/\bm-001\b/i.test(displayName)) return "wallhack-m-001.png";
@@ -133,13 +137,46 @@ function computeDeviceImageFilename(displayName: string): string {
   if (/\bsword\s*x\b/i.test(displayName)) return "wlmouse-sword-x.png";
   if (/\bdragonfly\s*f2\b/i.test(displayName)) return "vgn-dragonfly-f2.png";
   if (/\bmaya\s*x\b/i.test(displayName)) return "lamzu-maya-x.png";
+  // The original Maya shares its ids with the Atlantis family; the driver names it.
+  if (/\blamzu\s+maya$/i.test(displayName)) return "lamzu-maya.png";
+  // Scyrox shares CompX's vendor id, and the V6 sits on the V8's product ids
+  // (0x3554:0xf5f6/0xf5f7), so only the name the driver reads from the mouse's
+  // handshake tells the models apart. V8S before V8, so "V8S" never lands on
+  // the V8's render; the receiver's own name ("SCYROX 8K Dongle") matches none.
+  if (/\bscyrox\s*v8s\b/i.test(displayName)) return "scyrox-v8s.png";
+  if (/\bscyrox\s*v8\b/i.test(displayName)) return "scyrox-v8.png";
+  if (/\bscyrox\s*v6\b/i.test(displayName)) return "scyrox-v6.png";
+  // VAXEE's receivers are shared across the lineup, and the driver reads the
+  // paired model (including the NP-01S revision) from the mouse itself. Match
+  // the longer names first so "XE-S-L" never lands on the XE-S render,
+  // "NP-01S Ergo" never lands on the plain NP-01S, and a revision never falls
+  // through to its base model. ZYGEN and OUTSET are the retail names on the
+  // NP-01 and AX product strings; the driver prefixes those with "VAXEE".
+  if (/\b(?:vaxee|zygen)\b.*\bnp[\s-]*01s\b.*\bv3\b/i.test(displayName)) return "vaxee-np-01s-v3-wireless.png";
+  if (/\b(?:vaxee|zygen)\b.*\bnp[\s-]*01s\b.*\bv2\b/i.test(displayName)) return "vaxee-np-01s-v2-wireless.png";
+  if (/\b(?:vaxee|zygen)\b.*\bnp[\s-]*01s\b.*\bergo\b/i.test(displayName)) return "vaxee-np-01s-ergo-wireless.png";
+  if (/\b(?:vaxee|zygen)\b.*\bnp[\s-]*01s\b/i.test(displayName)) return "vaxee-np-01s-wireless.png";
+  if (/\b(?:vaxee|zygen)\b.*\bnp[\s-]*01\b.*\bergo\b/i.test(displayName)) return "vaxee-np-01-ergo-wireless.png";
+  if (/\b(?:vaxee|zygen)\b.*\bnp[\s-]*01\b/i.test(displayName)) return "vaxee-np-01-wireless.png";
+  if (/\bvaxee\b.*\bxe[\s-]*s[\s-]*l\b/i.test(displayName)) return "vaxee-xe-s-l-wireless.png";
+  if (/\bvaxee\b.*\bxe[\s-]*s\b/i.test(displayName)) return "vaxee-xe-s-wireless.png";
+  if (/\bvaxee\b.*\bxe\s*v2\b/i.test(displayName)) return "vaxee-xe-v2-wireless.png";
+  if (/\bvaxee\b.*\bxe\b/i.test(displayName)) return "vaxee-xe-wireless.png";
+  if (/\b(?:vaxee|outset)\b.*\bax\b/i.test(displayName)) return "vaxee-ax-wireless.png";
+  if (/\bvaxee\b.*\be1\b/i.test(displayName)) return "vaxee-e1-wireless.png";
+  if (/\bvaxee\b.*\bsora\b/i.test(displayName)) return "vaxee-sora-wireless.png";
+  // Zaopin receivers are shared across models; the driver names the model from its handshake.
+  if (/\bzaopin\s+z1\s+pro$/i.test(displayName)) return "zaopin-z1-pro.png";
   if (/\bnoir\s*s1\b/i.test(displayName)) return "noir-s1.png";
   if (/k[\s-]*snake/i.test(displayName)) return "ksnake-x11.png";
   if (/\bf1\s*v2\b/i.test(displayName)) return "atk-f1-v2-ultra-max.png";
   if (/\ba7\s*v3\b/i.test(displayName)) return "mchose-a7-v3.png";
   if (/\ba7\s*v2\b/i.test(displayName)) return "mchose-a7-v2.png";
   if (/\ba950\s*pro\s*mg\b/i.test(displayName)) return "dareu-a950-pro-mg.png";
+  if (/\baerox\s*3\s*wireless\b/i.test(displayName)) return "steelseries-aerox-3-wireless.png";
   if (/\bmm711\b/i.test(displayName)) return "coolermaster-mm711.png";
+  if (/\baula\s+sc380\s*pro\b/i.test(displayName)) return "aula-sc380-pro.png";
+  if (/\baula[\s-]+sc590\s*pro\b/i.test(displayName)) return "aula-sc590-pro.png";
   if (/\bsora\s*v3\b/i.test(displayName)) return "ninjutso-sora-v3.png";
   if (/\bsora\s*v2\b/i.test(displayName)) return "ninjutso-sora-v2.png";
   if (/\bninjutso\b.*\bten\b/i.test(displayName)) return "ninjutso-ten.png";
@@ -171,6 +208,8 @@ function computeDeviceImageFilename(displayName: string): string {
   if (/\bkeychron\s*m6\b/i.test(displayName)) return "keychron-m6.png";
   if (/\bkeychron\s*turbo\s*link\b/i.test(displayName)) return "keychron-turbolink-8k.png";
   if (/\bkeychron\s*g6\s*he\b/i.test(displayName)) return "keychron-g6-he.png";
+  // MCHOSE's 87-key HE board; the connected driver reports just "Mix 87 III".
+  if (/\bmix\s*87\b/i.test(displayName)) return "mchose-mix87-iii.png";
   // Keychron Hall-effect keyboards share the keyboard placeholder until real art exists.
   if (/\bkeychron\b.*\b(he|tmr)\b/i.test(displayName)) return UNKNOWN_KEYBOARD_FILENAME;
   // Starlight X is a different shell from the ULX/Starlight-12, so it gets its
@@ -184,6 +223,9 @@ function computeDeviceImageFilename(displayName: string): string {
   if (/\bpro\s*intellimouse\b/i.test(displayName)) return "microsoft-pro-intellimouse.png";
   if (/\bintellimouse\b/i.test(displayName)) return "microsoft-classic-intellimouse.png";
   if (/\bpulsefire\s*haste\b/i.test(displayName)) return "hyperx-pulsefire-haste.png";
+  // The X2A shell is its own render; the generic Pulsar fallback below still
+  // covers the shared 4K receiver until a model name is known.
+  if (/\bpulsar\s*x2a\b/i.test(displayName)) return "pulsar-x2a.png";
   // Pulsar 4K Wireless Receiver ships with the X2 V2 4K dongle kit; the receiver
   // product id is not yet published, so match the name reported by WebHID.
   if (/pulsar/i.test(displayName)) return "pulsar-x2-v2.png";
@@ -232,6 +274,12 @@ const LOCAL_OVERRIDES: Readonly<Record<string, string>> = {
   // removed); served locally until the R2 upload happens.
   "xiaomi-mi-gaming-mouse.png": "/devices/xiaomi-mi-gaming-mouse.png",
   "vxe-r1-se.png": "/devices/vxe-r1-se.png",
+  "redragon-m991.png": "/devices/redragon-m991.png",
+  "logitech-g915-x-tkl.png": "/devices/logitech-g915-x-tkl.png",
+  "steelseries-aerox-3-wireless.png": "/devices/steelseries-aerox-3-wireless.png",
+  "scyrox-v6.png": "/devices/scyrox-v6.png",
+  "scyrox-v8.png": "/devices/scyrox-v8.png",
+  "scyrox-v8s.png": "/devices/scyrox-v8s.png",
 };
 
 export type DeviceImageKind = "mouse" | "keyboard";

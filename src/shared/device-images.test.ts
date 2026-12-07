@@ -38,10 +38,48 @@ test("PRO X3 SUPERSTRIKE gets its own render, not the X2's", () => {
   assert.equal(deviceImage(null, "PRO X 3 Superstrike"), CDN + "logitech-pro-x3-superstrike.png");
   assert.equal(deviceImage(null, "PRO X 2 Superstrike"), CDN + "logitech-pro-x2-superstrike.png");
   assert.equal(deviceImage(null, "Attack Shark X3"), CDN + "attackshark-x3.png");
+  assert.equal(deviceImage(null, "Attack Shark RS3 Ultra"), CDN + "attackshark-rs3-ultra.png");
 });
 
 test("Razer Orochi V2 resolves by name", () => {
   assert.equal(deviceImage(dev(0x1532, 0x0094), "Razer Orochi V2"), CDN + "razer-orochi-v2.png");
+});
+
+test("Scyrox V6, V8 and V8S resolve by the name read from the mouse", () => {
+  // The V6 and V8 share the 8K dongle's ids; only the reported name differs.
+  assert.equal(deviceImage(dev(0x3554, 0xf5f7), "Scyrox V6"), "/devices/scyrox-v6.png");
+  assert.equal(deviceImage(dev(0x3554, 0xf5f7), "Scyrox V8"), "/devices/scyrox-v8.png");
+  assert.equal(deviceImage(dev(0x3554, 0xf515), "Scyrox V8S"), "/devices/scyrox-v8s.png");
+  // Before the handshake names the mouse, the receiver keeps the placeholder.
+  assert.equal(deviceImage(dev(0x3554, 0xf5f7), "SCYROX 8K Dongle"), CDN + "unknown-device.png");
+});
+
+test("VAXEE models resolve their own renders by the name read from the mouse", () => {
+  // VAXEE's receiver ids are shared across the lineup; the driver names the
+  // paired mouse (and NP-01S revision) from its handshake, so art follows the name.
+  const models: ReadonlyArray<readonly [number, string, string]> = [
+    [0x1003, "VAXEE XE Wireless", "vaxee-xe-wireless.png"],
+    [0x1004, "VAXEE NP-01S Wireless", "vaxee-np-01s-wireless.png"],
+    [0x1005, "VAXEE AX Wireless", "vaxee-ax-wireless.png"],
+    [0x1006, "VAXEE NP-01 Wireless", "vaxee-np-01-wireless.png"],
+    [0x1007, "VAXEE XE-S Wireless", "vaxee-xe-s-wireless.png"],
+    [0x1008, "VAXEE XE-S-L Wireless", "vaxee-xe-s-l-wireless.png"],
+    [0x1009, "VAXEE VAXEE x Ninjutso Sora", "vaxee-sora-wireless.png"],
+    [0x1010, "VAXEE E1 Wireless", "vaxee-e1-wireless.png"],
+    [0x1011, "VAXEE NP-01S V2 Wireless", "vaxee-np-01s-v2-wireless.png"],
+    [0x1012, "VAXEE XE V2 Wireless", "vaxee-xe-v2-wireless.png"],
+    [0x1013, "VAXEE NP-01S Ergo Wireless", "vaxee-np-01s-ergo-wireless.png"],
+    [0x1014, "VAXEE NP-01S V3 Wireless", "vaxee-np-01s-v3-wireless.png"],
+    [0x1015, "VAXEE NP-01 Ergo Wireless", "vaxee-np-01-ergo-wireless.png"],
+  ];
+  for (const [productId, name, file] of models) {
+    assert.equal(deviceImage(dev(0x3057, productId), name), CDN + file, name);
+  }
+  // The retail product strings identify the same shells before the handshake.
+  assert.equal(deviceImage(null, "ZYGEN NP-01S Wireless"), CDN + "vaxee-np-01s-wireless.png");
+  assert.equal(deviceImage(null, "OUTSET AX Wireless"), CDN + "vaxee-ax-wireless.png");
+  // A receiver on its own keeps the placeholder until the mouse is named.
+  assert.equal(deviceImage(dev(0x3057, 0x2001), "VAXEE 4K Receiver"), CDN + "unknown-device.png");
 });
 
 test("Corsair NIGHTSWORD RGB falls back to the placeholder until art exists", () => {
@@ -67,6 +105,15 @@ test("Pulsar 4K receiver artwork follows the reported mouse name", () => {
   assert.equal(deviceImage(null, "Pulsar 4K Wireless Receiver"), CDN + "pulsar-x2-v2.png");
   assert.equal(deviceImage(null, "Pulsar X2 V2"), CDN + "pulsar-x2-v2.png");
   assert.equal(deviceImage(null, "Pulsar X2 V2 Pro"), CDN + "pulsar-x2-v2.png");
+});
+
+test("Pulsar X2A resolves to its own render", () => {
+  assert.equal(deviceImage(null, "Pulsar X2A Wireless"), CDN + "pulsar-x2a.png");
+  assert.equal(deviceImage(null, "Pulsar X2A Mini Wireless"), CDN + "pulsar-x2a.png");
+});
+
+test("MCHOSE Mix 87 III resolves to its own keyboard render", () => {
+  assert.equal(deviceImage(null, "Mix 87 III", "keyboard"), CDN + "mchose-mix87-iii.png");
 });
 
 test("VXE R1 family resolves by name across every generation", () => {
@@ -107,6 +154,11 @@ test("Dareu A950 PRO Mg resolves by name", () => {
 test("Cooler Master MM711 resolves by name", () => {
   assert.equal(deviceImage(null, "Cooler Master MM711"), CDN + "coolermaster-mm711.png");
   assert.equal(deviceImage(null, "MM711"), CDN + "coolermaster-mm711.png");
+});
+
+test("Redragon M991 resolves by name to its checked-in render", () => {
+  assert.equal(deviceImage(null, "Redragon M991"), "/devices/redragon-m991.png");
+  assert.notEqual(deviceImage(null, "Redragon M719RGB-PRO"), "/devices/redragon-m991.png");
 });
 
 test("Delux M800 Mini and M800 family resolve by name", () => {
@@ -232,6 +284,10 @@ test("WLMouse Beast X / Beast Mini / Beast X Pro have no render and fall back to
 test("VGN Dragonfly F2 Master+, Lamzu Maya X, ATK F1 V2, Orbital and moddo resolve", () => {
   assert.equal(deviceImage(null, "Dragonfly F2 Master+"), CDN + "vgn-dragonfly-f2.png");
   assert.equal(deviceImage(null, "Lamzu Maya X"), CDN + "lamzu-maya-x.png");
+  assert.equal(deviceImage(null, "Lamzu Maya"), CDN + "lamzu-maya.png");
+  assert.equal(deviceImage(null, "Zaopin Z1 PRO"), CDN + "zaopin-z1-pro.png");
+  assert.equal(deviceImage(null, "Zaopin Z1 PRO MAX"), CDN + "unknown-device.png");
+  assert.equal(deviceImage(null, "Lamzu Atlantis"), CDN + "unknown-device.png");
   assert.equal(deviceImage(null, "ATK F1 V2 Ultra Max"), CDN + "atk-f1-v2-ultra-max.png");
   assert.equal(deviceImage(null, "Orbital Ghost"), CDN + "unknown-device.png");
   assert.equal(deviceImage(null, "moddoMOUSE"), CDN + "unknown-device.png");
@@ -400,4 +456,27 @@ test("Rival 650 diagram does not replace the generic product artwork", () => {
     assert.equal(deviceImage(device, "SteelSeries Rival 650 Wireless"), placeholderImage());
     assert.equal(isUnknownDevice(device, "SteelSeries Rival 650 Wireless"), true);
   }
+});
+
+test("the G915 X TKL has its own contained render, including behind a shared receiver", () => {
+  assert.equal(deviceImage(undefined, "G915 X LIGHTSPEED TKL", "keyboard"), "/devices/logitech-g915-x-tkl.png");
+  assert.notEqual(deviceImage(undefined, "G915 X LIGHTSPEED", "keyboard"), "/devices/logitech-g915-x-tkl.png");
+});
+
+test("AULA SC380 Pro resolves its own artwork by name", () => {
+  assert.equal(deviceImage(null, "AULA SC380 Pro"), CDN + "aula-sc380-pro.png");
+  assert.equal(deviceImage(null, "Aula SC380Pro"), CDN + "aula-sc380-pro.png");
+  assert.equal(isUnknownDevice(null, "AULA SC380"), true);
+});
+
+test("AULA SC590 Pro resolves its hosted artwork by name", () => {
+  assert.equal(deviceImage(null, "AULA SC590 Pro"), "https://img.openmouse.app/aula-sc590-pro.png");
+  assert.equal(deviceImage(null, "AULA-SC590Pro"), "https://img.openmouse.app/aula-sc590-pro.png");
+});
+
+test("SteelSeries Aerox 3 Wireless resolves to its artwork", () => {
+  assert.equal(deviceImage(null, "SteelSeries Aerox 3 Wireless"), "/devices/steelseries-aerox-3-wireless.png");
+  assert.equal(deviceImage(null, "Aerox 3 Wireless (wired mode)"), "/devices/steelseries-aerox-3-wireless.png");
+  assert.equal(deviceImage(null, "Aerox 3 Wireless Gen 2"), "/devices/steelseries-aerox-3-wireless.png");
+  assert.equal(deviceImage(null, "Aerox 3 Wireless CS2 Dragon Lore Edition (wired mode)"), "/devices/steelseries-aerox-3-wireless.png");
 });

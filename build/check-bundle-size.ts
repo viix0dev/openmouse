@@ -79,8 +79,38 @@ export const BUDGET_BYTES: Record<string, number> = {
   // 2026-11-26: LEOBOG GM3 and VXE R1 SE controls add 60,891 bytes of JS
   // (4,505,286 -> 4,566,177) and 23 bytes of CSS; main grew past its cap, see
   // MAIN_CHUNK_BUDGET_BYTES.
-  ".css": 188_000,
-  ".js": 4_600_000,
+  // 2026-12-03: @openmouse/protocol 0.62.0 -> 0.64.0 (Pulsar Nordic receivers,
+  // A4Tech family checks, 8BitDo receiver reads and the other drivers in these
+  // releases) and keyboard-protocol 1.8.0 -> 1.9.0 (MADLIONS MAD68 HE, MCHOSE
+  // Mix 87 III, G915 and G915 X TKL LIGHTSYNC, Game Mode and onboard profiles)
+  // add 119,659 bytes of JS (4,571,082 -> 4,690,741 measured); CSS unchanged,
+  // main grew 38,256 bytes to 1,683,408, below its cap. 4.8 MB leaves room for
+  // one more protocol release.
+  // G915 X LIGHTSYNC rows and palette measured 189,344 bytes of CSS.
+  // LIGHTSYNC zone editing, inactivity controls and their translations bring
+  // the integrated build with shared LIGHTSPEED support to 4,609,301 bytes.
+  // Host RGB power handling, startup colors and their controls bring that build to 4,622,972 bytes.
+  // Verified LIGHTSYNC mode changes, retries and the named G915 zones measured 4,626,450 bytes.
+  // LIGHTSYNC effect periods, ripple and translated LED labels measured 4,633,479 bytes with shared LIGHTSPEED.
+  // Wave directions, Aurora and the key trail brought the integrated bundle to 4,646,980 bytes.
+  // The lazy per-key effects panel, circular animation and translations measured 4,653,778 bytes.
+  // The G915 X TKL Game Mode editor, HID++ commands and translations add about 12 kB.
+  // The G915 X TKL onboard editor, filesystem and translations measure about 19 kB more.
+  // Onboard lighting targets, key assignments and animation editing measure 4,717,327 bytes in the integrated build.
+  // The G915 C547 wake and endpoint fixes bring the integrated bundle to 4,720,034 bytes.
+  // 2026-12-03: LunaFury receiver lighting, bottom-button and button polling
+  // cards (#1153) add 105 bytes of CSS (189,953 -> 190,058).
+  // 2026-12-06: the ROG Harpe Ace Mini remap page, surface calibration and
+  // profile panels add 20,603 bytes of CSS (190,870 -> 211,473), measured
+  // against upstream main on the same protocol 0.69.0. The Razer Hypershift
+  // layer in main's #1805 does not touch CSS, so the delta is unchanged. 214 kB
+  // leaves the same kind of margin upstream keeps on its own 192 kB.
+  ".css": 214_000,
+  // 2026-12-03: shared LIGHTSPEED (#1651) plus the G915 X TKL editor (#1724)
+  // measured 4,805,489 bytes of JS together; main 1,726,831 bytes.
+  // 2026-12-06: the ROG Harpe Ace Mini brings the .js total to 5,159,614, still
+  // inside 5.2 MB; the device delta over upstream main (5,005,580) is 154,034.
+  ".js": 5_200_000,
 };
 
 // main-*.js measured 1,511,619 bytes right after the split (posthog ~377 kB
@@ -94,7 +124,17 @@ export const BUDGET_BYTES: Record<string, number> = {
 // recorder, R1 SE button assignment and macro editor, their strings) grow main
 // by 45,521 bytes to 1,642,508, past 1.6 MB: the cards and strings load with
 // the main chunk. 1.7 MB until the panels move behind dynamic import().
-export const MAIN_CHUNK_BUDGET_BYTES = 1_700_000;
+// The G915 X TKL onboard entry points and English strings bring main to about 1,703,507 bytes.
+// The extended G915 X TKL onboard entry points and strings bring main to 1,707,098 bytes.
+// 2026-12-03: shared LIGHTSPEED receivers (#1651) discover each C547 pairing
+// slot at startup, so the slot devices and their retry live in main: measured
+// 1,700,309 bytes with protocol 0.64.0 and keyboard-protocol 1.9.0. 1.75 MB
+// also covers the G915 X TKL editor wiring (#1724): 1,710,641 bytes.
+// 2026-12-06: the ROG Harpe Ace Mini cards and their strings load with the
+// main chunk: 1,854,987 bytes, of which 65,931 is the device (upstream main
+// 85c89c4 measures 1,789,056 on the same tree and protocol). 1.87 MB keeps a
+// margin for the next upstream merge instead of riding 13 bytes from the edge.
+export const MAIN_CHUNK_BUDGET_BYTES = 1_870_000;
 
 export const ASSETS = join("dist", "assets");
 

@@ -1,4 +1,5 @@
 import type { KeyboardWorkspace } from "./keyboard-workspace.ts";
+import type { AsusWorkspace } from "./asus-workspace.ts";
 import type { WuqueDeviceFeature, WuquePerformanceBlock } from "@openmouse/keyboard-protocol/wuque";
 import type { MouseStatus } from "@openmouse/protocol/drivers/mouse-types";
 import type { KsnakeMacroProfile } from "@openmouse/protocol/ksnake";
@@ -12,7 +13,7 @@ import type { PreviewMode } from "./preview/preview-modes";
 import type { DriverTraits } from "./traits";
 import type { M2NexProfile } from "./m2nex-profiles";
 
-export type WorkspaceTab = "overview" | "performance" | "buttons" | "macro" | "lighting" | "receiver" | "profiles" | "advanced";
+export type WorkspaceTab = "overview" | "performance" | "buttons" | "macro" | "lighting" | "gameMode" | "receiver" | "profiles" | "advanced";
 
 export const WORKSPACE_TAB_ORDER: readonly WorkspaceTab[] = [
   "overview",
@@ -74,6 +75,7 @@ export interface SidebarDevice {
   productId: number;
   kind: "mouse" | "keyboard";
   transport: "bridge" | "webhid";
+  canForget?: boolean;
 }
 
 export interface DiagnosticsView {
@@ -245,6 +247,12 @@ export interface ControlSnapshot {
   status: MouseStatus | null;
   /** Populated only while a keyboard device is active; mouse `status` stays null then. */
   keyboard: KeyboardView | null;
+  /**
+   * Gear Link's ASUS surfaces for the active mouse, projected from the real
+   * device status. Optional: most devices have none, and the ASUS card is the
+   * only reader.
+   */
+  asus?: AsusWorkspace;
   traits: DriverTraits;
   capabilities: DeviceCapabilities | null;
   settingsPending: boolean;
@@ -261,6 +269,15 @@ export interface ControlSnapshot {
   hasActiveDevice: boolean;
   /** Identity of the active device (vendorId:productId:name), or null. */
   activeDeviceKey: string | null;
+  /**
+   * Key for the write-only records the app keeps on the user's behalf (surface
+   * calibration, Harpe Ace Mini button map). It follows the device path when
+   * Bridge exposes a stable one, so identical mice keep separate records; the
+   * other per-device storage stays on `activeDeviceKey`.
+   */
+  activeDeviceRecordKey: string | null;
+  /** Bumps when profile actions rewrite the browser-local write-only records. */
+  deviceRecordsRevision: number;
   deviceArtwork: string | null;
   settingInProgress: boolean;
   atkR1SePlusPairingAvailable: boolean;

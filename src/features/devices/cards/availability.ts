@@ -32,6 +32,8 @@ export interface CardAvailability {
   incottMacros: boolean;
   lunafuryButtons: boolean;
   lunafuryWheelGuard: boolean;
+  lunafuryReceiverLight: boolean;
+  lunafuryBottomButton: boolean;
   dongleLed: boolean;
   eggFilter: boolean;
   eggSpdt: boolean;
@@ -51,9 +53,11 @@ export interface CardAvailability {
   pulsarPro: boolean;
   onboardProfiles: boolean;
   buttonMapping: boolean;
+  asusButtons: boolean;
   ksnakeMacros: boolean;
   xiaomiMacros: boolean;
   leobogMacros: boolean;
+  x11Macros: boolean;
   wallhackScanning: boolean;
   wallhackCurves: boolean;
   wallhackMacros: boolean;
@@ -91,6 +95,8 @@ const NOTHING: CardAvailability = {
   incottMacros: false,
   lunafuryButtons: false,
   lunafuryWheelGuard: false,
+  lunafuryReceiverLight: false,
+  lunafuryBottomButton: false,
   dongleLed: false,
   eggFilter: false,
   eggSpdt: false,
@@ -110,9 +116,11 @@ const NOTHING: CardAvailability = {
   pulsarPro: false,
   onboardProfiles: false,
   buttonMapping: false,
+  asusButtons: false,
   ksnakeMacros: false,
   xiaomiMacros: false,
   leobogMacros: false,
+  x11Macros: false,
   wallhackScanning: false,
   wallhackCurves: false,
   wallhackMacros: false,
@@ -129,6 +137,8 @@ function computeCardAvailability(snapshot: ControlSnapshot): CardAvailability {
   const ui = status.ui;
   const { traits, capabilities } = snapshot;
   const ready = !snapshot.settingsPending;
+  // Receiver detected, mouse disconnected.
+  const mouseDisconnected = ui?.receiverOnly === true;
   const host = traits.advancedSection;
   const isNoirKsnake = isNoirKsnakeStatus(status);
 
@@ -179,10 +189,13 @@ function computeCardAvailability(snapshot: ControlSnapshot): CardAvailability {
     superstrike: traits.logitech && status.analogButtonTuning?.buttons.length === 2,
     magnetic: status.magneticButtons?.buttons.length === 2,
     lighting: Boolean(status.lighting || status.lightingZones?.length),
-    lightingAdvanced: host && !isNoirKsnake && Boolean(status.lighting || status.lightingZones?.length),
-    onboardProfiles: (status.profileCount ?? 0) > 1 && status.activeProfile != null,
-    buttonMapping: Boolean(status.buttonMappings) && Boolean(status.buttonOptions?.length)
+    lightingAdvanced: host && ui?.hideAdvancedLighting !== true && !isNoirKsnake && Boolean(status.lighting || status.lightingZones?.length),
+    onboardProfiles: !mouseDisconnected && (status.profileCount ?? 0) > 1 && status.activeProfile != null,
+    buttonMapping: !mouseDisconnected && Boolean(status.buttonMappings) && Boolean(status.buttonOptions?.length)
       && !(snapshot.gameProfileDraft && ui?.family === "steelseries-rival650"),
+    // Gear Link's remap page. The mouse cannot read the mapping back, so the
+    // card keeps its own record instead of exposing `buttonMappings`.
+    asusButtons: !mouseDisconnected && Boolean(status.asusButtons),
     // K-snake/M2-NEX exposes the macro write/commit path. The editor starts
     // with local slots because this firmware does not expose a reliable macro
     // read through the browser.
@@ -198,6 +211,7 @@ function computeCardAvailability(snapshot: ControlSnapshot): CardAvailability {
     // The GM3 macro table is write-only, so the editor is always offered; it
     // starts blank and holds whatever this session uploaded.
     leobogMacros: ui?.family === "leobog-gm3",
+    x11Macros: ui?.x11MacroBindings === true,
     powerMode: host && Boolean(status.powerModes?.length),
     profiles: traits.logitech
       && status.deviceMode !== undefined && status.deviceMode !== "Unknown",
@@ -206,14 +220,14 @@ function computeCardAvailability(snapshot: ControlSnapshot): CardAvailability {
     advancedHost: host,
 
     signal: host && traits.signal,
-    debounce: host && traits.debounce
+    debounce: host && !mouseDisconnected && traits.debounce
       && status.lunafury?.leftDebounceMs == null && status.lunafury?.rightDebounceMs == null
       && status.debounceMs !== null && status.debounceMs !== undefined,
-    sleep: host && (traits.sleep || capabilities?.sleepOptions != null || razerSleep)
+    sleep: host && !mouseDisconnected && (traits.sleep || capabilities?.sleepOptions != null || razerSleep)
       && ui?.hideSleepCard !== true,
     ksnakeScroll: (ui?.family === "ksnake" || isNoirKsnake || ui?.family === "keychron-8k") && status.scrollDirection != null,
     lowPower: host && razerLowPower,
-    processing: host && processing,
+    processing: host && !mouseDisconnected && processing,
     ninjutsoSensor: host && traits.ninjutso
       && Boolean(status.ninjutsoSystemMode || status.ninjutsoOpticalEngine),
     ninjutsoClick: host && traits.ninjutso
@@ -237,8 +251,11 @@ function computeCardAvailability(snapshot: ControlSnapshot): CardAvailability {
     lunafuryButtons: host && status.brand === "LunaFury" && (
       status.lunafury?.lightningMode != null || status.lunafury?.leftDebounceMs != null
       || status.lunafury?.rightDebounceMs != null || status.lunafury?.middleDebounceMs != null
+      || (status.lunafury?.buttonPollingRateHz != null && Boolean(status.lunafury.supportedButtonPollingRates?.length))
     ),
     lunafuryWheelGuard: host && status.brand === "LunaFury" && status.lunafury?.wheelGuard != null,
+    lunafuryReceiverLight: host && status.brand === "LunaFury" && status.lunafury?.receiverLightMode != null,
+    lunafuryBottomButton: host && status.brand === "LunaFury" && status.lunafury?.bottomButtonMode != null,
     dongleLed: typeof status.dongleLedEnabled === "boolean",
     eggFilter: eggs,
     eggSpdt: eggs,
